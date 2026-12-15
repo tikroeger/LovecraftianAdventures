@@ -1,6 +1,6 @@
 # Lovecraftian Adventures
 
-Each campaign page is a self-contained HTML file you can open offline. The Survey That Came Back Empty, The Masque of Saint Mark, and The Restricted Stacks include recorded audio in their Game pages. Other Game pages use built-in sound where available.
+Each campaign page is a self-contained HTML file you can open offline. All six Game pages include recorded audio.
 
 - **Guide** (`guide.html`): runs beside a physical table and guides play with printed cards.
 - **Game** (`game.html`): the whole game in the browser, on an iPad or a Mac.
@@ -15,4 +15,4 @@ Each campaign page is a self-contained HTML file you can open offline. The Surve
 | The Tutorial | | [game](game-tutorial/game.html) |
 | Game Sandbox (placeholder text, every mechanic) | | [game](game-sandbox/game.html) |
 
-Game downloads are about 14–28 MB. Download a page and open it in a browser, or serve the repository with GitHub Pages and open `index.html`. Saves are supported within the same Game revision.
+Game downloads are about 16–38 MB. Download a page and open it in a browser, or serve the repository with GitHub Pages and open `index.html`. Saves are supported within the same Game revision.
