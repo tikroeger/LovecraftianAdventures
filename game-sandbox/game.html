@@ -920,6 +920,68 @@ rect.room.pulse { animation: roompulse 1.1s ease-in-out 3; }
   .camp-shop button, .camp-shop .campfoot .go { min-height: 68px; }
   .camp-shop-main { font-size: 22px; }
 }
+/* Painted overlays use public room geometry and stay separate from the art and movement hit areas. */
+.board .painted-label, .board .painted-region { text-anchor: middle; }
+.board .painted-name, .board .painted-detail, .board .painted-region .floor,
+.board .painted-question, .board .painted-destination {
+  fill: #fff3d9; stroke: #241e19; paint-order: stroke; stroke-linejoin: round;
+}
+.board .painted-name { font: 650 13px var(--label); stroke-width: 2.8px; }
+.board .painted-detail { font: 700 10px var(--body); stroke-width: 2.4px; }
+.board .painted-region .floor { font: 650 11px var(--label); stroke-width: 2.6px; opacity: .94; }
+.mapin.far .painted-label { font-size: calc(12px * var(--lz, 1)); }
+.mapin.far .painted-name { font-size: calc(9.6px * var(--lz, 1)); stroke-width: calc(2.1px * var(--lz, 1)); }
+.mapin.far .painted-region .floor { font-size: calc(9px * var(--lz, 1)); stroke-width: calc(2px * var(--lz, 1)); }
+.mapin.far .painted-detail { display: none; }
+.board .painted-mark { transform: translateY(3px) scale(var(--painted-marker-scale, 1)); }
+.mapin.far .board .painted-mark { --painted-marker-scale: var(--lz, 1); }
+.board .painted-question, .board .painted-destination { font: 800 17px var(--body); stroke-width: 3px; }
+.board .painted-question-haze { fill: url(#painted-question-haze); }
+.board .painted-destination { fill: #ffe193; }
+.board .painted-mark.paired .painted-destination { transform: translateX(9px); }
+.board .painted-mark.paired .painted-question, .board .painted-mark.paired circle { transform: translateX(-8px); }
+.board .legalroom.painted-room { stroke: none; filter: none; animation: none; }
+.board .room.painted-room:hover, .board .room.painted-room:focus-visible, .board .room.painted-room:active {
+  outline: none; stroke: #e7d5ae; stroke-width: 1.5px; vector-effect: non-scaling-stroke;
+}
+.board .room.painted-room.go:hover, .board .room.painted-room.go:focus-visible, .board .room.painted-room.go:active {
+  stroke: #ffe193; stroke-width: 2.5px;
+}
+.board .painted-link:not(.blocked) :is(.road, .printed-way) {
+  stroke: #e4d4ad; stroke-width: 1.1px; vector-effect: non-scaling-stroke; opacity: .61;
+  filter: drop-shadow(0 1px 0 #403226);
+}
+.board .painted-link:not(.blocked) .roadline { opacity: 0; }
+.board .painted-link-legal:not(.blocked) :is(.road, .printed-way),
+.board.hl .painted-link.exit:not(.blocked) :is(.road, .printed-way) {
+  stroke: #ffdd89; stroke-width: 1.9px; opacity: .94;
+}
+.map .mapctl .painted-control, .map .mapctl:has(.painted-control) button[data-act="zoom:fit"] {
+  width: auto; min-width: 44px; padding-inline: 8px; font-size: 13px; white-space: nowrap;
+}
+.map .mapctl:has(.painted-control) { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 20px); }
+.tip.painted-room-details, .tip.board-text-tip { width: 270px; }
+.tip.board-card-tip { width: 285px; align-items: flex-start; }
+.tip.board-card-tip .pic { position: relative; flex: 0 0 50px; width: 50px; }
+.tip.board-card-tip .pic img { display: block; width: 50px; height: auto; max-height: 65px; object-fit: contain; }
+.tip.board-card-tip > div:last-child { min-width: 0; }
+.painted-room-details section { margin-top: .55em; }
+.painted-room-details section ul { margin: .1em 0 0; padding-left: 1.2em; }
+.painted-inspector {
+  box-sizing: border-box; width: min(32rem, calc(100vw - 28px)); max-height: calc(100dvh - 28px);
+  padding: 16px; overflow: auto; color: #f3ead9; background: #1b2025; border: 1px solid #ad9366;
+  border-radius: 9px; font: 16px/1.35 "Alegreya Sans", system-ui, sans-serif;
+}
+.painted-inspector::backdrop { background: #101416a6; }
+.painted-inspector h2 { margin: 0 0 .45em; }
+.painted-inspector form { float: right; }
+.painted-inspector button, .painted-inspector select {
+  min-height: 44px; padding-inline: 8px; color: inherit; background: #2b3036; border: 1px solid #ad9366; border-radius: 5px;
+}
+.painted-inspector select { margin-left: .4em; max-width: 80%; font: inherit; }
+.painted-inspector .painted-room-details { margin-top: .7em; }
+.painted-inspector .tt { font-size: 1.1em; font-weight: 700; }
+.painted-inspector button:focus-visible, .painted-inspector select:focus-visible { outline: 2px solid #ffdc93; outline-offset: 2px; }
 </style></head>
 <body>
 <div id="sat"></div><div id="app"></div>
@@ -30959,8 +31021,16 @@ const { ITEMS } = __m.game_content_items_ts;
 
 
 
+                            
+                 
+                                           
+                                                                           
+ 
+
                                                                       
                          
+                                                                          
+                    
                                                                                                                
                                                                                                                  
  
@@ -30976,7 +31046,7 @@ const { ITEMS } = __m.game_content_items_ts;
  
 
 function gameScenario(block           , moments                      = [])           {
-  const { stateRules, bag, bellTolls, ...rest } = block;
+  const { stateRules, bag, bellTolls, audio: _audio, ...rest } = block;
   const own = Array.isArray(stateRules) ? Object.fromEntries(stateRules.map((r) => [r.name, r])) : (stateRules ?? {})                                                ;
   const sc = withStates({ ...rest, ...(bellTolls === true ? { bellTolls } : {}), bag: bag.map((t) => STORY_TOKENS[t] ?? t) }, own);
   const mine = moments.filter((m) => m.trigger !== undefined).map((m)         => {
@@ -35469,20 +35539,28 @@ function atmosphereScene(
 
 // One bounded pattern for the whole board. A movement of (-28, 112) lines up with the next row of the skewed pattern.
 const patterns                                                    = {
-  rain: { width: 137, marks: '<path d="M15 10v16 M76 28v21 M113 86v15 M39 74v13 M96 52v14" stroke="#d8e7ff" stroke-width="1.2" stroke-linecap="round" opacity=".32"/>' },
-  "heavy-rain": { width: 97, marks: '<path d="M14 7v24 M45 17v25 M77 4v29 M29 53v22 M68 44v23 M8 81v23 M54 82v16 M91 74v26" stroke="#d8e7ff" stroke-width="1.4" stroke-linecap="round" opacity=".47"/>' },
+  rain: { width: 137, marks: '<path fill="none" d="M15 10v16 M76 28v21 M113 86v15 M39 74v13 M96 52v14" stroke="#d8e7ff" stroke-width="1.2" stroke-linecap="round" opacity=".32"/>' },
+  "heavy-rain": { width: 97, marks: '<path fill="none" d="M14 7v24 M45 17v25 M77 4v29 M29 53v22 M68 44v23 M8 81v23 M54 82v16 M91 74v26" stroke="#d8e7ff" stroke-width="1.4" stroke-linecap="round" opacity=".47"/>' },
   snow: {
     width: 157,
     marks: '<g fill="#f4f9ff" opacity=".7"><circle cx="18" cy="24" r="1.7"/><circle cx="91" cy="68" r="1.7"/></g>' +
       '<g fill="#e5f1ff" opacity=".54"><circle cx="61" cy="12" r="1"/><circle cx="43" cy="90" r="1"/><circle cx="133" cy="42" r="1"/><circle cx="145" cy="104" r="1"/></g>',
   },
-  embers: { width: 169, marks: '<path d="M14 23h.1 m33 65h.1 m32 -45h.1 m43 27h.1 m29 -49h.1" stroke="#ffb15f" stroke-width="2.6" stroke-linecap="round" opacity=".66"/><path d="M30 63h.1 m70 28h.1 m35 -63h.1" stroke="#ffdc9f" stroke-width="1.5" stroke-linecap="round" opacity=".76"/>' },
+  embers: { width: 169, marks: '<path fill="none" d="M14 23h.1 m33 65h.1 m32 -45h.1 m43 27h.1 m29 -49h.1" stroke="#ffb15f" stroke-width="2.6" stroke-linecap="round" opacity=".66"/><path fill="none" d="M30 63h.1 m70 28h.1 m35 -63h.1" stroke="#ffdc9f" stroke-width="1.5" stroke-linecap="round" opacity=".76"/>' },
 };
 
 function weatherOverlay(effect                     , width        , height        )         {
   if (effect === undefined || !Object.hasOwn(patterns, effect)) return "";
   const pattern = patterns[effect];
-  return `<svg class="map-weather ${effect}" width="${width}" height="${height}" overflow="hidden" pointer-events="none" aria-hidden="true"><defs><pattern id="map-weather-pattern" width="${pattern.width}" height="112" patternUnits="userSpaceOnUse" patternTransform="matrix(1 0 -.25 1 0 0)">${pattern.marks}</pattern></defs><rect class="weather-flow" x="-28" y="-112" width="${width + 56}" height="${height + 224}" fill="url(#map-weather-pattern)"/></svg>`;
+  // Moving a pattern inside the board SVG repaints the whole painting on WebKit.
+  // Composite a transparent strip between the artwork and the routes instead.
+  // Its extra row and leftward travel match the skewed pattern and CSS keyframes.
+  const strip = `width:${width + 28}px;height:${height + 112}px`;
+  return `<svg class="map-weather ${effect}" width="${width}" height="${height}" overflow="hidden" pointer-events="none" aria-hidden="true">`
+    + `<foreignObject width="${width}" height="${height}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;inset:0;overflow:hidden;pointer-events:none">`
+    + `<div class="weather-flow" style="position:absolute;left:0;top:-112px;${strip};will-change:transform"><svg width="100%" height="100%">`
+    + `<defs><pattern id="map-weather-pattern" width="${pattern.width}" height="112" patternUnits="userSpaceOnUse" patternTransform="matrix(1 0 -.25 1 0 0)">${pattern.marks}</pattern></defs>`
+    + '<rect width="100%" height="100%" fill="url(#map-weather-pattern)"/></svg></div></div></foreignObject></svg>';
 }
 
 __x.chapterWeather = chapterWeather;
@@ -35708,9 +35786,90 @@ function paintedToken(
   return candidates.find((p) => fits(p) && inside(p)) ?? preferred;
 }
 
+function paintedRoomClass(room                         )         {
+  return room === undefined ? "" : " painted-room";
+}
+
+function paintedPathClass(
+  rooms                             , seen                     , privatePlace                         ,
+  a        , b        , opts                                                  ,
+)         {
+  if (!(rooms[a] || rooms[b]) || !seen.has(a) || !seen.has(b) || privatePlace(a) || privatePlace(b)) return "";
+  const legal = (opts.hot === a && opts.moves.includes(b)) || (opts.hot === b && opts.moves.includes(a));
+  return legal ? " painted-link painted-link-legal" : " painted-link";
+}
+
+const paintedQuestion = {
+  gradient(rooms                             )         {
+    return Object.keys(rooms).length === 0 ? "" : '<radialGradient id="painted-question-haze"><stop offset="0" stop-color="#44372c" stop-opacity=".85"/><stop offset=".5" stop-color="#58483b" stop-opacity=".58"/><stop offset="1" stop-color="#58483b" stop-opacity="0"/></radialGradient>';
+  },
+  marker(revealed         , legal         )         {
+    const question = revealed ? "" : '<circle class="painted-question-haze" cy="-6" r="13.4"/><text class="painted-question">?</text>';
+    const arrow = legal ? '<text class="painted-destination">➜</text>' : "";
+    return question + arrow;
+  },
+};
+
+const paintedLabel = {
+  group(label        , ids                   , rooms                             , [left, top, right, bottom]                                           )         {
+    if (!ids.every(id => rooms[id] !== undefined)) return "";
+    const x = (left + right) / 2, y = top + Math.min(20, (bottom - top) / 4);
+    return `<g class="grp painted-region" pointer-events="none"><text class="floor" x="${x}" y="${y}">${esc(label.toUpperCase())}</text></g>`;
+  },
+  room(room             , id        , label        , location                                      , remembered         , tracks         , legal         )         {
+    const [x, y] = room.anchor;
+    const max = Math.max(34, room.box.w - 8);
+    const squeeze = label.length * 7.5 > max ? ` textLength="${max}" lengthAdjust="spacingAndGlyphs"` : "";
+    const detail = [remembered ? "Familiar" : "", location.revealed && location.clues > 0 ? `&#10022; ${location.clues}` : "",
+      tracks ? "Tracks" : ""].filter(Boolean).join(" · ");
+    const markers = paintedQuestion.marker(location.revealed, legal);
+    return `<g class="painted-label" data-label-room="${esc(id)}" transform="translate(${x} ${y})" pointer-events="none">
+      <text class="painted-name" y="-13"${squeeze}>${esc(label)}</text>
+      ${markers ? `<g class="painted-mark${!location.revealed && legal ? " paired" : ""}" aria-hidden="true">${markers}</g>` : ""}
+      ${detail ? `<text class="painted-detail" y="${remembered ? 16 : -26}">${detail}</text>` : ""}
+    </g>`;
+  },
+  pillAt(room                         , id        )         {
+    return room === undefined ? "" : ` data-painted-at="${esc(id)}"`;
+  },
+};
+
+function polygonContains(loops       , [x, y]       )          {
+  let inside = false;
+  for (const loop of loops) for (let i = 0; i < loop.length; i++) {
+    const [ax, ay] = loop[i]         , [bx, by] = loop[(i + 1) % loop.length]         ;
+    if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) inside = !inside;
+  }
+  return inside;
+}
+
+/** Prefer a compact row inside a painted room. Unusual footprints retain the existing token placement fallback. */
+function paintedPawn(
+  rooms                             , id        , preferred       , placed                  ,
+  side                       , step        ,
+)        {
+  const room = rooms[id];
+  const fallback = () => paintedToken(rooms, id, preferred, placed);
+  if (!room || side !== "inv") return fallback();
+  const [x, y] = room.anchor;
+  const candidates          = [[x, y + 24], [x + step, y + 24], [x - step, y + 24], [x, y + 24 + step],
+    [x + step, y + 24 + step], [x - step, y + 24 + step]];
+  const neighbours = Object.values(rooms).filter(other => other !== room && other.secret);
+  const corners                   = [[-12, -12], [-12, 12], [12, -12], [12, 12]];
+  return candidates.find(([cx, cy]) => corners.every(([dx, dy]) => {
+    const point        = [cx + dx, cy + dy];
+    return polygonContains(room.loops, point) && neighbours.every(({ loops }) => !polygonContains(loops, point));
+  }) && placed.every(([px, py]) => Math.hypot(px - cx, py - cy) >= step)) ?? fallback();
+}
+
 __x.hasPainting = hasPainting;
 __x.paintedMap = paintedMap;
 __x.paintedToken = paintedToken;
+__x.paintedRoomClass = paintedRoomClass;
+__x.paintedPathClass = paintedPathClass;
+__x.paintedQuestion = paintedQuestion;
+__x.paintedLabel = paintedLabel;
+__x.paintedPawn = paintedPawn;
 return __x;
 })();
 // ---- game/ui/state-symbols.ts
@@ -35820,7 +35979,7 @@ const { enemyHealthForDisplay, foeCard, fogDwellerHidden, known, locShroud, lyin
 const { esc, ic } = __m.game_ui_text_ts;
 const { enemyMarkWords } = __m.game_ui_words_ts;
 const { weatherOverlay } = __m.game_ui_atmosphere_ts;
-const { paintedMap, paintedToken } = __m.game_ui_painted_map_ts;
+const { paintedLabel, paintedMap, paintedPawn, paintedPathClass, paintedQuestion, paintedRoomClass } = __m.game_ui_painted_map_ts;
 const { drawnFor, itemCard, linked, mapGuide, notMine, seatKnowsMore, seatModel, signPlaces } = __m.game_src_core_ts;
 const { imageUrl } = __m.game_ui_image_assets_ts;
 const { stateSymbol } = __m.game_ui_state_symbols_ts;
@@ -36028,9 +36187,9 @@ function boardHTML(real       , state           , map         , opts            
   const shown = here.filter((id) => seen.has(id));
   // Every place on the board is one of the scenario's locations (game-core's state has no other).
   const loc = (id        ) => model.scenario.locations.find((l) => l.id === id)                ;
-  let defs = `<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--paper)" opacity=".6"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--paperline)" stroke-width="2" opacity=".35"/></pattern>
+  let defs = `<defs>${paintedQuestion.gradient(painted.rooms)}<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--paper)" opacity=".6"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--paperline)" stroke-width="2" opacity=".35"/></pattern>
     <radialGradient id="lamp"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>`;
-  for (const id of here) defs += `<clipPath id="c-${esc(id)}">${region(id, "")}</clipPath>`;
+  for (const id of here) defs += `<clipPath id="c-${esc(id)}">${region(id, 'fill="white"')}</clipPath>`;
   defs += "</defs>";
   // The board names whose place-for-one view it is (2.170), for the DOM proof.
   const forOneMap = real.scenario.locations.some((l) => l.forOne !== undefined);
@@ -36043,6 +36202,8 @@ function boardHTML(real       , state           , map         , opts            
     const bs = ids.map(box);
     const x0 = Math.min(...bs.map((b) => b.x)) - 8, y0 = Math.min(...bs.map((b) => b.y)) - 8;
     const x1 = Math.max(...bs.map((b) => b.x + b.w)) + 8, y1 = Math.max(...bs.map((b) => b.y + b.h)) + 8;
+    const regionName = paintedLabel.group(g.label, ids, painted.rooms, [x0, y0, x1, y1]);
+    if (regionName !== "") { s += regionName; continue; }
     s += `<g class="grp"><rect class="gf" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="10"/><rect class="gt" x="${x0 + 14}" y="${y0 - 10}" width="${g.label.length * 8.6 + 20}" height="20" rx="4"/><text class="floor" x="${x0 + 24}" y="${y0 + 5}">${esc(g.label.toUpperCase())}</text></g>`;
   }
   s += "<!--UNDER-->";
@@ -36075,11 +36236,8 @@ function boardHTML(real       , state           , map         , opts            
     // A mirrored picture (`flip`) turns about the box's middle; the clip, symmetric, stays where it is.
     const turn = loc(id).flip ? ` transform="matrix(-1 0 0 1 ${2 * b.x + b.w} 0)"` : "";
     if (pic && !paintedRoom) s += `<image class="roomimg" href="${pic}" x="${b.x + 5}" y="${b.y + 5}" width="${b.w - 10}" height="${b.h - 10}" preserveAspectRatio="xMidYMid slice" clip-path="url(#c-${esc(id)})" opacity="${L.revealed ? 0.95 : 0.35}"${turn}/>`;
-    // A visible, active state painting still needs to read beneath the unexplored room's hatch.
-    if (!L.revealed) {
-      const stateArt = painted.stateArt.has(id) ? " fog-over-state-art" : "";
-      s += region(id, `class="fog fogdrift${stateArt}" clip-path="url(#c-${esc(id)})"`);
-    }
+    // The question marker handles public unexplored paintings. Tiled rooms keep their hatch.
+    if (!L.revealed && !paintedRoom) s += region(id, `class="fog fogdrift" clip-path="url(#c-${esc(id)})"`);
     const st = statesAt(real, state, id);  // a person's aura too (G4)
     if (st.some((x) => /dark/i.test(x))) s += region(id, 'fill="#000" opacity=".5"');
     if (st.some((x) => /^lit$/i.test(x)) || state.lit.includes(id)) s += `<circle class="litglow" cx="${b.x + b.w / 2}" cy="${b.y + b.h / 2 - 20}" r="90" clip-path="url(#c-${esc(id)})"/>`;
@@ -36117,7 +36275,8 @@ function boardHTML(real       , state           , map         , opts            
       const [ca, ra] = pos[a]                    , [cb, rb] = pos[b]                    ;
       const near = Math.abs(ca - cb) + Math.abs(ra - rb) === 1;
       const kind = w.kind ?? drawn(a, b) ?? (outdoor ? "path" : near ? "door" : "passage");
-      const cls = `way ${kind}${blocked ? " blocked" : ""}${opts.moves.includes(b) && opts.hot === a ? " legal" : ""}`;
+      const paintingStyle = paintedPathClass(painted.rooms, seen, passage, a, b, opts);
+      const cls = `way ${kind}${blocked ? " blocked" : ""}${opts.moves.includes(b) && opts.hot === a ? " legal" : ""}${paintingStyle}`;
       const tipKey = `way:${a}|${b}`;
       const [xa, ya] = centre[a]                    , [xb, yb] = centre[b]                    ;
       // State artwork may only decorate a connector whose two places are already named in this view.
@@ -36146,7 +36305,7 @@ function boardHTML(real       , state           , map         , opts            
       if (painted.rooms[a] !== undefined || painted.rooms[b] !== undefined || kind === "path" || outdoor) {
         // A road under the places, with its marks (a barrier, one way, a cost) at its middle.
         const mx = (xa + xb) / 2, my = (ya + yb) / 2;
-        under.push(`<g class="fway${blocked ? " blocked" : ""}" data-tip="${esc(tipKey)}" data-a="${esc(a)}" data-b="${esc(b)}"><path class="road" d="M${xa} ${ya} L${xb} ${yb}"/><path class="roadline" d="M${xa} ${ya} L${xb} ${yb}"/><path class="hit" d="M${xa} ${ya} L${xb} ${yb}"/></g>`);
+        under.push(`<g class="fway${blocked ? " blocked" : ""}${paintingStyle}" data-tip="${esc(tipKey)}" data-a="${esc(a)}" data-b="${esc(b)}"><path class="road" d="M${xa} ${ya} L${xb} ${yb}"/><path class="roadline" d="M${xa} ${ya} L${xb} ${yb}"/><path class="hit" d="M${xa} ${ya} L${xb} ${yb}"/></g>`);
         const mk = marks(w, blocked, mx, my, Math.atan2(yb - ya, xb - xa) * 180 / Math.PI) + icons(mx, my);
         if (mk) late.push(`<g class="${cls}" data-tip="${esc(tipKey)}" data-a="${esc(a)}" data-b="${esc(b)}">${mk}</g>`);
         continue;
@@ -36206,16 +36365,16 @@ function boardHTML(real       , state           , map         , opts            
     const fits = Math.max(10, Math.floor(line / (7.6 * 0.8)));
     const short = label.length > fits ? `${label.slice(0, fits - 1)}…` : label;
     const squeezed = short.length * 7.6 > line, nameW = squeezed ? line : short.length * 7.6;
-    const remembered = familiar.has(id);
+    const remembered = familiar.has(id), painting = painted.rooms[id];
     const move = go ? `data-act="move:${esc(id)}" role="button" aria-label="Move to ${esc(label)}${remembered ? ", familiar, not yet explored" : ""}"` : "";
-    s += `<g data-tip="room:${esc(id)}">${region(id, `class="room${go ? " go" : ""}" data-room="${esc(id)}" ${move}`)}</g><g class="tdet">`;
-    s += `<g data-tip="room:${esc(id)}" pointer-events="none"><rect class="cart" x="${b.x + 11}" y="${b.y + 11}" width="${nameW + 16}" height="22" rx="3"/><text class="cartt sm" x="${b.x + 19}" y="${b.y + 27}"${squeezed ? ` textLength="${line}" lengthAdjust="spacingAndGlyphs"` : ""}>${esc(short)}</text></g>`;
+    s += `<g data-tip="room:${esc(id)}">${region(id, `class="room${go ? " go" : ""}${paintedRoomClass(painting)}" data-room="${esc(id)}" ${move}`)}</g><g class="tdet">`;
+    if (painting === undefined) s += `<g data-tip="room:${esc(id)}" pointer-events="none"><rect class="cart" x="${b.x + 11}" y="${b.y + 11}" width="${nameW + 16}" height="22" rx="3"/><text class="cartt sm" x="${b.x + 19}" y="${b.y + 27}"${squeezed ? ` textLength="${line}" lengthAdjust="spacingAndGlyphs"` : ""}>${esc(short)}</text></g>`;
     let y = b.y + 38, px = b.x + 11;
     if (L.revealed) {
       // Shroud and clues beside the name where it leaves room, else on their own line under it, before the states.
       const beside = 11 + nameW + 16 + 6 <= b.w - 71;
       const [cx, cy] = beside ? [b.x + b.w - 71, b.y + 11] : [b.x + 11, y];
-      s += `<g pointer-events="none"><rect class="cart" x="${cx}" y="${cy}" width="60" height="22" rx="11"/><text class="stats" x="${cx + 9}" y="${cy + 16}">&#9673; ${locShroud(model, state, id)}  &#10022; ${L.clues}</text></g>`;
+      if (painting === undefined) s += `<g pointer-events="none"><rect class="cart" x="${cx}" y="${cy}" width="60" height="22" rx="11"/><text class="stats" x="${cx + 9}" y="${cy + 16}">&#9673; ${locShroud(model, state, id)}  &#10022; ${L.clues}</text></g>`;
       // On its own line, the shroud and clues leave the rest of the line to the pills (a short tile: 2026-11-26).
       if (!beside) px = cx + 65;
     }
@@ -36227,7 +36386,7 @@ function boardHTML(real       , state           , map         , opts            
       // Allow for the card's rotation and shadow. The state remains inspectable through its pill.
       if (stateArt.some((bounds) => overlaps(bounds, { x: cx - 12, y: cy - 10, w: 64, h: 76 }))) return;
       const pic = art(`state:${st.toLowerCase()}`);
-      s += `<g class="stcard" data-tip="state:${esc(st)}" transform="rotate(-14 ${cx + 20} ${cy + 28})"><rect class="stback" x="${cx}" y="${cy}" width="40" height="56" rx="4"/>${pic ? `<image href="${pic}" x="${cx + 3}" y="${cy + 3}" width="34" height="50" preserveAspectRatio="xMidYMid slice"/>` : `<text class="stname" x="${cx + 20}" y="${cy + 31}" text-anchor="middle">${esc(st.slice(0, 7))}</text>`}</g>`;
+      s += `<g class="stcard${paintedRoomClass(painting)}" data-tip="state:${esc(st)}"${paintedLabel.pillAt(painting, id)} transform="rotate(-14 ${cx + 20} ${cy + 28})"><rect class="stback" x="${cx}" y="${cy}" width="40" height="56" rx="4"/>${pic ? `<image href="${pic}" x="${cx + 3}" y="${cy + 3}" width="34" height="50" preserveAspectRatio="xMidYMid slice"/>` : `<text class="stname" x="${cx + 20}" y="${cy + 31}" text-anchor="middle">${esc(st.slice(0, 7))}</text>`}</g>`;
     });
     // A card attached to the place (a treachery's "attach to your location") lies on it the same way (2026-11-26).
     state.attachments.filter((a) => a.to.kind === "loc" && a.to.id === id).forEach((a, j) => {
@@ -36237,7 +36396,7 @@ function boardHTML(real       , state           , map         , opts            
     });
     // Its states, then what else lies on it: exposed (+2 to the next test), salt, traps and barricades, a scouting.
     const pills                     = here.map((st) => [st, `state:${st}`]);
-    if (remembered) pills.push(["Familiar", `room:${id}`]);
+    if (remembered && !painting) pills.push(["Familiar", `room:${id}`]);
     if (signs.has(id)) pills.push(["Tracks", `room:${id}`]);
     const doom = state.looseDoom?.[id] ?? 0;
     if (doom > 0) pills.push([`Doom ×${doom}`, `mark:doom:${id}`]);
@@ -36286,7 +36445,7 @@ function boardHTML(real       , state           , map         , opts            
       }
       // In the layer above the tokens (a label over a token's edge reads; under it, it was lost).
       const icon = symbol ? `<img class="state-symbol" src="${symbol}" alt="" data-state-symbol="${esc(label)}">` : "";
-      pillLayer += `<div class="pill" data-tip="${esc(tip)}" data-pill="${esc(label)}" style="left:${pill.x - x0}px;top:${pill.y - y0}px;width:${w}px">${icon}${esc(label)}</div>`;
+      pillLayer += `<div class="pill" data-tip="${esc(tip)}" data-pill="${esc(label)}"${paintedLabel.pillAt(painting, id)} style="left:${pill.x - x0}px;top:${pill.y - y0}px;width:${w}px">${icon}${esc(label)}</div>`;
       px += w + 5;
     }
     // (a buried or a nook card, mechanic-ideas 65 and 112, is never drawn: the place keeps its secret)
@@ -36294,7 +36453,7 @@ function boardHTML(real       , state           , map         , opts            
     // Items lying in the open, face up with their picture, after the face-down ones (2026-11-26: they were not drawn).
     state.dropped.filter((d) => d.at === id).slice(0, Math.max(0, 6 - Math.min(down, 4))).forEach((d, j) => {
       const x = b.x + 12 + (Math.min(down, 4) + j) * 28, yy = b.y + b.h - 46, pic = opts.item?.(d.item.card);
-      s += `<g class="mini up" data-tip="item:${esc(d.item.card)}"><rect class="back" x="${x}" y="${yy}" width="24" height="34" rx="3"/>${pic ? `<image href="${pic}" x="${x + 1}" y="${yy + 1}" width="22" height="32" preserveAspectRatio="xMidYMid slice"/>` : ""}<rect class="face" x="${x}" y="${yy}" width="24" height="34" rx="3"/></g>`;
+      s += `<g class="mini up" data-tip="item:${esc(d.item.card)}"${paintedLabel.pillAt(painting, id)}><rect class="back" x="${x}" y="${yy}" width="24" height="34" rx="3"/>${pic ? `<image href="${pic}" x="${x + 1}" y="${yy + 1}" width="22" height="32" preserveAspectRatio="xMidYMid slice"/>` : ""}<rect class="face" x="${x}" y="${yy}" width="24" height="34" rx="3"/></g>`;
     });
     for (let k = 0; k < Math.min(down, 4); k++) {
       const x = b.x + 12 + k * 28, yy = b.y + b.h - 46;
@@ -36306,9 +36465,11 @@ function boardHTML(real       , state           , map         , opts            
     const sub = (L.revealed ? `&#10022; ${L.clues}${special ? " &#9670;" : ""}${person ? " &#9679;" : ""}` : "unexplored") + (signs.has(id) ? " · Tracks" : "");
     const detail = remembered ? `Familiar · ${sub}` : sub;
     // The large fitted label sits over the room centre. A legal room must take the tap through its label.
-    s += `</g><g class="farl" data-tip="room:${esc(id)}"${!go && painted.rooms[id] === undefined ? "" : ' pointer-events="none"'}><text class="farlab" x="${b.x + b.w / 2}" y="${b.y + b.h / 2}">${esc(label)}<tspan class="farsub" x="${b.x + b.w / 2}" dy="1.35em">${detail}</tspan></text></g>`;
+    if (painting !== undefined) {
+      s += "</g>" + paintedLabel.room(painting, id, label, L, remembered, signs.has(id), go);
+    } else s += `</g><g class="farl" data-tip="room:${esc(id)}"${!go && painted.rooms[id] === undefined ? "" : ' pointer-events="none"'}><text class="farlab" x="${b.x + b.w / 2}" y="${b.y + b.h / 2}">${esc(label)}<tspan class="farsub" x="${b.x + b.w / 2}" dy="1.35em">${detail}</tspan></text></g>`;
     // Every way to move names its place (Codex's Masque run, 2026-11-29: a destination read only as its shroud and clues).
-    if (go) s += region(id, `class="legalroom" ${move}`, 4);
+    if (go) s += region(id, `class="legalroom${paintedRoomClass(painting)}" ${move}`, 4);
   }
   if (letter > 0) under.push(`<path class="farln" d=""/>`);  // a lettered link's dashed line, over the floor, under the rooms
   s = s.replace("<!--UNDER-->", under.join("")) + late.join("") + "</svg>";
@@ -36328,7 +36489,7 @@ function boardHTML(real       , state           , map         , opts            
       : [b.x + b.w - 30 - k * 36, b.y + 78]         ;
     if (painted.rooms[id] === undefined) return [preferred[0] - x0, preferred[1] - y0]         ;
     const prior = placed[id] ??= [];
-    const [x, y] = paintedToken(painted.rooms, id, preferred, prior);
+    const [x, y] = paintedPawn(painted.rooms, id, preferred, prior, side, step);
     prior.push([x, y]);
     return [x - x0, y - y0]         ;
   };
@@ -36336,7 +36497,7 @@ function boardHTML(real       , state           , map         , opts            
     // (A stair's far end, 182, shows no one: who stands on another floor is not seen from this one.)
     if (centre[i.at] === undefined || stairs.has(i.at)) return;
     const [x, y] = place(i.at, "inv")                             ;
-    t += `<div class="tok inv${n + 1}${ring(model, i.id, opts.cls)}${outdoor ? " ftok" : ""}" style="left:${x}px;top:${y}px" data-tip="inv:${esc(i.id)}" data-ring="${esc(i.id)}">${img(opts.portrait(i.id))}</div>`;
+    t += `<div class="tok inv${n + 1}${ring(model, i.id, opts.cls)}${outdoor ? " ftok" : ""}" style="left:${x}px;top:${y}px" data-tip="inv:${esc(i.id)}" data-ring="${esc(i.id)}"${paintedLabel.pillAt(painted.rooms[i.at], i.at)}>${img(opts.portrait(i.id))}</div>`;
   });
   // Tags under tokens side by side, at one place or at two close ones, would run into each other (SUPERVISOR
   // 2026-12-12: two "a studied kind" under the Lighthouse): a tag takes the nearest free line, below its enemy first
@@ -36355,7 +36516,7 @@ function boardHTML(real       , state           , map         , opts            
     if (centre[e.at] === undefined) continue;
     const c = foeCard(model, state, e), [x, y] = place(e.at, "foe")                             ;
     const cls = `tok enemy${e.engaged ? " engaged" : ""}${e.exhausted || lying(model, state, e) ? " dormant" : ""}${outdoor ? " ftok" : ""}`;
-    t += `<div class="${cls}" style="left:${x}px;top:${y}px" data-tip="enemy:${e.uid}" data-card="${esc(e.card)}">${img(art(c.art ?? c.id))}</div>`;
+    t += `<div class="${cls}" style="left:${x}px;top:${y}px" data-tip="enemy:${e.uid}" data-card="${esc(e.card)}"${paintedLabel.pillAt(painted.rooms[e.at], e.at)}>${img(art(c.art ?? c.id))}</div>`;
     const n = nth(model, state, e.uid, enemies);
     if (n !== null) t += `<div class="nth" style="left:${x - 19}px;top:${y - 29}px">${n}</div>`;
     const hp = enemyHealthForDisplay(model, state, e, c);
@@ -36652,6 +36813,177 @@ function paidClueShares(model       , before           , after           , optio
 __x.actingInvestigator = actingInvestigator;
 __x.startsTableAction = startsTableAction;
 __x.paidClueShares = paidClueShares;
+return __x;
+})();
+// ---- game/ui/soundscape.ts
+__m.game_ui_soundscape_ts = (() => {
+const __x = {};
+const { notMine } = __m.game_src_core_ts;
+const { boardSight } = __m.game_ui_board_ts;
+
+
+
+
+
+                                   
+                
+                                        
+ 
+                                                                           
+                                                                                            
+                                                   
+                                                                            
+
+function publicAudioRoom(model       , state           )                     {
+  const turn = state.turn;
+  const room = turn === null
+    ? state.investigators[0]?.at
+    : state.investigators.find((investigator) => investigator.id === turn)?.at;
+  if (room == null || !state.locations[room]?.revealed || notMine(model, room, "")) return undefined;
+  if (turn === null && state.investigators.some((investigator) => investigator.at !== room)) return undefined;
+  return boardSight(model, state, null).seen.has(room) ? room : undefined;
+}
+
+/** Resolve only mapped, publicly visible enemies. An attack takes priority over an appearance. */
+function publicEnemySound(
+  sounds                   ,
+  cues                      ,
+  visible                        ,
+  seen                     ,
+  events                      ,
+)                     {
+  if (cues === undefined) return undefined;
+  const playable = (enemy             , kind                     ) => {
+    const cue = Object.hasOwn(cues, enemy.card) ? cues[enemy.card]?.[kind] : undefined;
+    return soundFile(sounds, cue);
+  };
+  for (const event of events) {
+    if (event.t !== "attacked") continue;
+    const enemy = visible.find((foe) => foe.uid === event.enemy);
+    const file = enemy && playable(enemy, "attack");
+    if (file !== undefined) return file;
+  }
+  for (const enemy of visible) {
+    if (seen.has(enemy.uid)) continue;
+    const file = playable(enemy, "reveal");
+    if (file !== undefined) return file;
+  }
+  return undefined;
+}
+
+function declaration(sounds                   , id                           )                               {
+  return id != null && Object.hasOwn(sounds, id) ? sounds[id] : undefined;
+}
+
+function soundFile(sounds                   , id                           )                     {
+  return declaration(sounds, id)?.file;
+}
+
+function additionalLoopFiles(
+  sounds                   , bed               , score                    , room                    ,
+)             {
+  const scene = declaration(sounds, bed);
+  const files = scene?.layers?.map(({ sound }) => soundFile(sounds, sound)) ?? [scene?.file];
+  const scoreFile = soundFile(sounds, score);
+  const roomFile = soundFile(sounds, room);
+  return {
+    score: files.includes(scoreFile) ? undefined : scoreFile,
+    room: files.includes(roomFile) || roomFile === scoreFile ? undefined : roomFile,
+  };
+}
+
+                                                                               
+                                                                                                              
+
+/** Additional Game tracks share the existing player's context, gesture, and master gain. */
+class GameSoundscape {
+                   asset                               ;
+                   score          = { request: 0, fade: 1.4, gain: 0.28, loop: true };
+                   room          = { request: 0, fade: 0.65, gain: 0.24, loop: true };
+                   effect          = { request: 0, fade: 0.06, gain: 0.65, loop: false };
+
+  constructor(asset                               ) { this.asset = asset; }
+
+  update(output                        , loops            , publicTable         , cue         )       {
+    if (output === null) {
+      this.reset();
+      return;
+    }
+    this.track(this.score, loops.score, output);
+    this.track(this.room, loops.room, output);
+    if (!publicTable || output.volume === 0) this.clear(this.effect);
+    else if (cue !== undefined) this.track(this.effect, cue, output);
+  }
+
+  reset()       {
+    this.clear(this.score);
+    this.clear(this.room);
+    this.clearEffect();
+  }
+
+  clearEffect()       { this.clear(this.effect); }
+
+          clear(channel         )       {
+    channel.request++;
+    delete channel.file;
+    this.fadeOut(channel);
+  }
+
+          fadeOut(channel         )       {
+    const voice = channel.voice;
+    if (voice === undefined) return;
+    delete channel.voice;
+    const now = voice.gain.context.currentTime;
+    voice.gain.gain.cancelScheduledValues(now);
+    voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+    voice.gain.gain.linearRampToValueAtTime(0, now + channel.fade);
+    voice.source.stop(now + channel.fade);
+  }
+
+          track(channel         , file                    , output                 )       {
+    if (file === channel.file && channel.loop) return;
+    if (file === undefined) {
+      this.clear(channel);
+      return;
+    }
+    const request = ++channel.request;
+    channel.file = file;
+    if (channel.loop && channel.voice?.file === file) return;
+    const asset = this.asset(file);
+    if (asset === null) {
+      this.fadeOut(channel);
+      return;
+    }
+    const { context, master } = output;
+    void asset.arrayBuffer().then((bytes) => context.decodeAudioData(bytes)).then((buffer) => {
+      if (request !== channel.request) return;
+      this.fadeOut(channel);
+      const source = context.createBufferSource(), gain = context.createGain();
+      const voice = { file, source, gain };
+      source.buffer = buffer;
+      source.loop = channel.loop;
+      source.connect(gain);
+      gain.connect(master);
+      const now = context.currentTime;
+      gain.gain.setValueAtTime(channel.loop ? 0 : channel.gain, now);
+      if (channel.loop) gain.gain.linearRampToValueAtTime(channel.gain, now + channel.fade);
+      source.onended = () => {
+        source.disconnect();
+        gain.disconnect();
+        if (channel.voice === voice) delete channel.voice;
+      };
+      channel.voice = voice;
+      source.start(now);
+    }).catch(() => {
+      if (request === channel.request) this.fadeOut(channel);
+    });
+  }
+}
+
+__x.publicAudioRoom = publicAudioRoom;
+__x.publicEnemySound = publicEnemySound;
+__x.additionalLoopFiles = additionalLoopFiles;
+__x.GameSoundscape = GameSoundscape;
 return __x;
 })();
 // ---- game/ui/status.ts
@@ -38008,6 +38340,7 @@ const { keepBoardAfterStep } = __m.game_ui_board_ts;
 const { actingInvestigator, paidClueShares, startsTableAction } = __m.game_ui_continuity_ts;
 const { hasPainting } = __m.game_ui_painted_map_ts;
 const { atmosphereScene, chapterWeather } = __m.game_ui_atmosphere_ts;
+const { additionalLoopFiles, GameSoundscape, publicAudioRoom, publicEnemySound } = __m.game_ui_soundscape_ts;
 const { blocks, closeRoles, dropHouseRule, esc, figs, handoutLooks, ic, inline, LOOK_NAMES, lookOf, md } = __m.game_ui_text_ts;
 const { ANOTHER_FLOOR, describe: feedLine, floorLine, progressWords, recentPublicOutcome, tell } = __m.game_ui_feed_ts;
 const { conditions, fightGuardStatus, keywordName, keywordRules, lookAwayRule, tableStatus, awayWords, brokenWords, lentNextWords, lentWords } = __m.game_ui_status_ts;
@@ -38079,8 +38412,10 @@ const { offeredCluePayoff } = __m.game_ui_action_preview_ts;
 
 
 
+
+
                                                                                                                                                                                  
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
                                                       
                                                                                           
 /** page.html: the campaign's IR, and the tutorial's on a campaign's page (null on the tutorial's own page). */
@@ -38088,7 +38423,10 @@ const { offeredCluePayoff } = __m.game_ui_action_preview_ts;
                                    
                            
                                                                                                                       
+                           
                                     
+                           
+                                       
                  
                           
                             
@@ -38167,6 +38505,11 @@ let ui = freshUI();
 let seed = 1;
 let cfg = config(seed);
 let S             = shellStart(party);
+const gameSoundscape = new GameSoundscape(asset);
+let gameSoundTable = false;
+let gameSoundLive                    = null;
+let gameSoundChapter                = null;
+const heardFoes = new Set        ();
 let picks           = [];
 /** The latest snapshot (G2, long campaigns D2.2): written on every page between scenarios, and again, marked, as a
  *  scenario begins. Nothing inside a scenario is kept: a page reopened there starts the scenario again. */
@@ -38233,6 +38576,11 @@ function resetReaderAndBoard()       {
   ui.viewOf = null;
   lastBoard = null;
   mixLive=null; AHLCGSound.resetExtras(); AHLCGSound.clearDoomTolls();
+  gameSoundscape.reset();
+  gameSoundTable = false;
+  gameSoundLive = null;
+  gameSoundChapter = null;
+  heardFoes.clear();
 }
 
 function bootFrom(fresh         )       {
@@ -38667,10 +39015,13 @@ function go(o             )       {
   ui.pulse = null;
   const k = pickOf(cfg, S, o);
   const before = S;
+  const publicStart = before.game === null && shellDecision(before, cfg).private === undefined;
+  const privateChoice = before.game !== null && o.kind === "game" && privateFoeOption(before.game, o.option);
   taken(before, o);
   S = shellStep(cfg, S, o);
   mixLive = mixPublic && before.model && before.game && S.game && before.model.scenario.id===S.model?.scenario.id
     ? {to:S,prior:new Set(seatFoes(before.model,before.game,null).map(e=>e.uid))} : null;
+  gameSoundLive = S !== before && !privateChoice && (publicStart || gameSoundTable) ? S : null;
   if (S.game === null || S.played !== before.played || S.model?.scenario.id !== before.model?.scenario.id
     || !(o.kind === "decline" || (o.kind === "story" && (before.game?.wait?.kind === "story" || onPage(o))))) {
     ui.clueReceipt = null;
@@ -39489,8 +39840,9 @@ function draw()       {
     ? (S.game?.investigators.some((i) => i.id === floorViewer) === true ? floorViewer : S.game?.investigators[0]?.id ?? null) : !guideActs && ownsPlace ? actor ?? null : null;
   // Carried results belong to the shared table. Handovers, private perspectives and returning fog
   // must never inherit a line from a different view.
-  publicOutcomeScope = S.game !== null && privateReader === undefined && !guideActs && !floorAsk && !ownsPlace
-    && mapViewer === null && S.model?.scenario.returningFog === undefined;
+  const sharedBoard = S.game !== null && privateReader === undefined && !guideActs && !floorAsk && !ownsPlace
+    && mapViewer === null;
+  publicOutcomeScope = sharedBoard && S.model?.scenario.returningFog === undefined;
   if (!publicOutcomeScope) {
     ui.outcome = [];
     ui.clueReceipt = null;
@@ -39554,6 +39906,9 @@ function draw()       {
   jumpUpdate();
   placeCoach(opts);
   animate();
+  // The rendered public board can be ahead of its camera projection on the first frame.
+  // Returning fog filters individual rooms and enemies through the public board readers.
+  gameSoundTable = sharedBoard && !privateLook && privatePeek === null && app.querySelector("#map") !== null;
   mixPublic=!!S.game && !!S.model && privateReader===undefined && !guideActs && !floorAsk && !ownsPlace &&
     mapViewer===null && !privateLook && privatePeek===null && !S.model.scenario.privateFloors && document.getElementById("map")!==null;
   sound();
@@ -39691,6 +40046,35 @@ function sound()       {
   if (!next.automatic && page?.sound !== undefined) scenes.add(page.sound);
   automaticScene = next.automatic;
   AHLCGSound.scene(next.name);
+  gameSound(page);
+}
+
+function gameSound(page                      )       {
+  const { game, model } = S;
+  const id = game === null ? (page?.kind === "setup" ? page.scenario?.id : undefined)
+    : game.ended === null ? model?.scenario.id : undefined;
+  const audio = IR.scenarios.find((scenario) => scenario.id === id)?.game?.audio;
+  const chapter = audio === undefined ? null : `${S.played}:${id}`;
+  if (gameSoundChapter !== chapter) {
+    gameSoundscape.reset();
+    heardFoes.clear();
+    gameSoundChapter = chapter;
+  }
+  const live = gameSoundLive === S;
+  gameSoundLive = null;
+  if (audio === undefined) return;
+  const publicTable = gameSoundTable && game !== null && model !== null;
+  let room                    ;
+  let cue                    ;
+  if (publicTable) {
+    const place = publicAudioRoom(model, game);
+    if (place !== undefined && audio.rooms !== undefined && Object.hasOwn(audio.rooms, place)) room = audio.rooms[place];
+    const visible = seatFoes(model, game, null);
+    if (live) cue = publicEnemySound(IR.sounds, audio.enemies, visible, heardFoes, S.events);
+    for (const foe of visible) heardFoes.add(foe.uid);
+  }
+  const loops = additionalLoopFiles(IR.sounds, AHLCGSound.current(), audio.score, room);
+  gameSoundscape.update(AHLCGSound.gameOutput(), loops, publicTable, cue);
 }
 
 /** A sound file the page holds (an inert block the build embedded), as a Blob. */
@@ -40505,7 +40889,7 @@ function tableScreen(opts               , publicBoard         )                 
   const acting = actingInvestigator(g, interrupted);
   const actions = over === "" ? tray(opts, acting) : "";
   const lastEncounter = w?.kind === "action" || w?.kind === "turn" ? drawnChip() : "";
-  const html = topbar(publicBoard ? map : undefined) + rail(shown, acting) + drawnBox() + `<div class="map${board.w > 1140 || board.h > 755 ? " large" : ""}" id="map">${keyed(`<div class="mapin" id="mapin" style="width:${board.w}px;height:${board.h}px" data-w="${board.w}" data-h="${board.h}"${hotBox(board, g.investigators.find((i) => i.id === actor)?.at)}>${board.html}${enemyPaths(m, g, prevState?.game, S.events, board, ui.beats.enemy)}</div>`)}${mapControls()}${lastEncounter}${board.w > 1140 || board.h > 755 ? miniMap(m, g, board, (id) => invCard(id)?.cls, mapViewer) : ""}</div>` + feed + actions + resultBox() + over;
+  const html = topbar(publicBoard ? map : undefined) + rail(shown, acting) + drawnBox() + `<div class="map${board.w > 1140 || board.h > 755 ? " large" : ""}" id="map">${keyed(`<div class="mapin" id="mapin" style="width:${board.w}px;height:${board.h}px" data-w="${board.w}" data-h="${board.h}"${hotBox(board, g.investigators.find((i) => i.id === actor)?.at)}>${board.html}${enemyPaths(m, g, prevState?.game, S.events, board, ui.beats.enemy)}</div>`)}${mapControls(publicPaintedControls(board.html.includes('class="painted-label"')))}${lastEncounter}${board.w > 1140 || board.h > 755 ? miniMap(m, g, board, (id) => invCard(id)?.cls, mapViewer) : ""}</div>` + feed + actions + resultBox() + over;
   return { html, projection };
 }
 let moveIndex                         = {};
@@ -40547,10 +40931,31 @@ function resetMapCamera()       {
 }
 
 /** Enlarge, shrink and fit the board (also: pinch or ctrl-wheel to zoom, drag or scroll to move it). */
-function mapControls()         {
-  const b = (z        , label        , text        ) => `<button data-act="zoom:${z}" aria-label="${label}" data-tip="map:${z}">${text}</button>`;
-  return `<div class="mapctl">${b("in", "Enlarge the map", "+")}${b("out", "Shrink the map", "&minus;")}${ui.zoom > 1 ? b("fit", "The whole map", "fit") : ""}</div>`;
+function publicPaintedControls(painted = document.querySelector("#board .room.painted-room") !== null)          {
+  return painted && !privateLook && privatePeek === null && mapViewer === null
+    && ui.mapStyle === "painted" && S.game !== null && S.model?.scenario.returningFog === undefined
+    && shellDecision(S, cfg).private === undefined;
 }
+
+function mapControls(painted = publicPaintedControls())         {
+  const b = (z        , label        , text        ) => `<button data-act="zoom:${z}" aria-label="${label}" data-tip="map:${z}">${text}</button>`;
+  const extra = painted ? '<button class="painted-control" type="button" data-act="painted-inspect">Inspect rooms</button><button class="painted-control" type="button" data-act="painted-district">Active district</button>' : "";
+  return `<div class="mapctl">${extra}${b("in", "Enlarge the map", "+")}${b("out", "Shrink the map", "&minus;")}${ui.zoom > 1 ? b("fit", "The whole map", painted ? "Whole map" : "fit") : ""}</div>`;
+}
+
+function centrePaintedDistrict()       {
+  if (!publicPaintedControls()) return;
+  const v = view(2), box = document.getElementById("mapin")?.dataset.hot?.split(" ").map(Number);
+  if (!v || box?.length !== 4) return;
+  const [x, y, w, h] = box                                    ;
+  ui.zoom = 2;
+  ui.pan = clampPan(v, [(v.W / 2 - x - w / 2) * v.z, (v.H / 2 - y - h / 2) * v.z]);
+  fit();
+  const controls = document.querySelector(".mapctl");
+  if (controls) controls.outerHTML = mapControls();
+  document.querySelector             ('[data-act="zoom:fit"]')?.focus({ preventScroll: true });
+}
+
 /** The state before the last step, for what the board shows of it (the enemies' paths). */
 let prevState                    = null;
 
@@ -41002,6 +41407,50 @@ function positionBoard(inner             , { z, tx, ty }                 )      
   inner.style.setProperty("--tk", String(Math.max(1, 0.6 / z)));
   inner.classList.toggle("far", z < 0.72);
   inner.classList.toggle("big", z < 0.72);
+  fitPaintedNames(inner, z);
+}
+
+const paintedNameScale = new WeakMap                       ();
+const labelOffsets = [0, -4, 4, -8, 8, -12, 12, -18, 18, -26, 26, -34, 34].flatMap(x =>
+  [0, -4, 4, -8, 8, -12, 12, -18, 18, -26, 26, -34, 34].map(y => [x, y]         ))
+  .sort(([x, y], [a, b]) => Math.hypot(x, y) - Math.hypot(a, b));
+
+/** Make room for nearby names without shifting a name onto a neighbouring room's hit area. */
+function fitPaintedNames(inner             , zoom        )       {
+  const board = inner.querySelector               ("#board");
+  if (!board || paintedNameScale.get(board) === zoom) return;
+  const scale = board.getScreenCTM();
+  if (!scale?.a || !scale.d) return;
+  paintedNameScale.set(board, zoom);
+  const names = [...board.querySelectorAll                (".painted-name")];
+  const occupiedAt = new Set([...inner.querySelectorAll             (".tok[data-ring][data-painted-at]")].map(el => el.dataset.paintedAt));
+  const order = (name                ) => {
+    const id = name.parentElement?.getAttribute("data-label-room") ?? "";
+    const room = publicPaintedRoom(id);
+    return occupiedAt.has(id) ? 0 : room?.classList.contains("go") ? 1 : 2;
+  };
+  names.sort((a, b) => order(a) - order(b));
+  const occupied = [...inner.querySelectorAll(".tok[data-painted-at], .painted-mark text, .painted-region .floor")]
+    .map(el => el.getBoundingClientRect()).filter(box => box.width && box.height);
+  for (const name of names) {
+    name.style.visibility = "";
+    name.removeAttribute("transform");
+    const id = name.parentElement?.getAttribute("data-label-room") ?? "";
+    const room = publicPaintedRoom(id)                             ;
+    const transform = room?.getScreenCTM()?.inverse();
+    const box = name.getBoundingClientRect();
+    if (!room || !transform || !box.width) continue;
+    const possible = labelOffsets.filter(([x, y]) => room.isPointInFill(
+      new DOMPoint(box.left + box.width / 2 + x, box.top + box.height / 2 + y).matrixTransform(transform)));
+    const offset = possible.find(([x, y]) => occupied.every(other =>
+      box.right + x + 1 <= other.left || box.left + x - 1 >= other.right
+        || box.bottom + y + 1 <= other.top || box.top + y - 1 >= other.bottom));
+    const selected = offset ?? (order(name) < 2 ? possible[0] : undefined);
+    if (!selected) { name.style.visibility = "hidden"; continue; }
+    const [x, y] = selected;
+    name.setAttribute("transform", `translate(${x / scale.a} ${y / scale.d})`);
+    occupied.push(new DOMRect(box.x + x, box.y + y, box.width, box.height));
+  }
 }
 
 /** The acting investigator's place on the board, as `data-hot` (x y w h in the board's pixels), for clearMini. */
@@ -41422,31 +41871,142 @@ function strengthLeft(m       , g           , a        , b        , id        ) 
   return barrierStrength(m, id) - (x?.damage ?? 0);
 }
 
+function wayTerms(m       , g           , at        , w     , actor         , includesActionTotal = false)           {
+  // The shell's closed way (mechanic-ideas 11): the story has not opened it yet.
+  const closed = w.blocked.includes(WAY_CLOSED) ? `this way is closed for now (${WAY_CLOSED})` : "";
+  const blocked = w.blocked.filter((b) => b !== WAY_CLOSED);
+  return [
+    w.oneWay === "out" ? "one way out" : w.oneWay === "in" ? "one way in only" : "",
+    closed,
+    w.herdBlocked === true ? "blocked by an obstruction" : "",
+    w.needsBoat === true ? "requires a Boat" : "",
+    actor && checkpointClosedForTravel(m, g, actor, at, w.to) ? "checkpoint closed to the current crossing" : "",
+    blocked.length ? `blocked: ${blocked.map((x) => `${x}, strength ${strengthLeft(m, g, at, w.to, x)}`).join("; ")}` : "",
+    ...w.barriers.filter((b) => !w.blocked.includes(b)),
+    w.actions && !includesActionTotal ? `+${w.actions} action` : "",
+    ...w.tests.map((t) => `test ${t.skill} (${t.difficulty})`),
+    w.harm.damage ? `${w.harm.damage} damage` : "",
+    w.harm.horror ? `${w.harm.horror} horror` : "",
+    w.clues ? `${w.clues} clue${w.clues === 1 ? "" : "s"}${w.group ? " as a group" : ""}` : "",
+  ].filter(Boolean);
+}
+
 function waysText(m       , g           , at        , only         )         {
   const out           = [];
   const actor = decision(g)?.who ?? g.turn;
   for (const w of ways(sightNow(m, g).model, g, at, [], actor ?? undefined)) {
     if ((only && w.to !== only) || obscuredPlace(w.to)) continue;
-    // The shell's closed way (mechanic-ideas 11): the story has not opened it yet.
-    const closed = w.blocked.includes(WAY_CLOSED) ? `this way is closed for now (${WAY_CLOSED})` : "";
-    const blocked = w.blocked.filter((b) => b !== WAY_CLOSED);
-    const bits = [
-      w.oneWay === "out" ? "one way out" : w.oneWay === "in" ? "one way in only" : "",
-      closed,
-      w.herdBlocked === true ? "blocked by an obstruction" : "",
-      w.needsBoat === true ? "requires a Boat" : "",
-      actor && checkpointClosedForTravel(m, g, actor, at, w.to) ? "checkpoint closed to the current crossing" : "",
-      blocked.length ? `blocked: ${blocked.map((x) => `${x}, strength ${strengthLeft(m, g, at, w.to, x)}`).join("; ")}` : "",
-      ...w.barriers.filter((b) => !w.blocked.includes(b)),
-      w.actions ? `+${w.actions} action` : "",
-      ...w.tests.map((t) => `test ${t.skill} (${t.difficulty})`),
-      w.harm.damage ? `${w.harm.damage} damage` : "",
-      w.harm.horror ? `${w.harm.horror} horror` : "",
-      w.clues ? `${w.clues} clue${w.clues === 1 ? "" : "s"}${w.group ? " as a group" : ""}` : "",
-    ].filter(Boolean);
+    const bits = wayTerms(m, g, at, w, actor ?? undefined);
     out.push(`${locName(w.to)}${bits.length ? ` (${bits.join(", ")})` : ""}`);
   }
   return out.length ? `${only ? "" : " Ways out: "}${out.join("; ")}.` : "";
+}
+
+/** Use the rendered public board as the boundary for names, cards and route endpoints in this inspector. */
+function paintedRoomDetails(id        , expanded         )             {
+  const m = S.model, g = S.game;
+  if (!m || !g || !publicPaintedControls() || !publicPaintedRoom(id)) return null;
+  const sight = sightNow(m, g);
+  const publicPlace = (at        ) => sight.seen.has(at) && !obscuredPlace(at) && !notMine(m, at, "")
+    && document.querySelector(`#board .room[data-room="${CSS.escape(at)}"]:not([data-passage])`) !== null;
+  if (!publicPlace(id)) return null;
+  const base = tipFor(`room:${id}`);
+  if (!base) return null;
+  const actor = g.investigators.find(i => i.id === (decision(g)?.who ?? g.turn));
+  const options = renderedOptions;
+  const hasMove = (at        ) => options.some(o => o.kind === "game" && o.option.kind === "move" && o.option.to === at && o.option.shortcut === undefined);
+  const costOf = (at        ) => actor && g.wait?.kind === "action"
+    ? preview(sight.model, g, { kind: "move", to: at }).cost : undefined;
+  const price = (n        ) => n === 0 ? "Free" : plural(n, "action");
+  const terms = (from        , way     , currentActor         ) => wayTerms(m, g, from, way, currentActor);
+  const moveLine = (at        , way     , from        ) => {
+    const cost = costOf(at);
+    if (cost != null) {
+      // The Move preview already includes this crossing's action surcharge.
+      const total = hasMove(at) ? price(cost)
+        : actor && way.open && cost > actor.actions ? `Needs ${price(cost)} · ${actor.actions} left` : null;
+      if (total !== null) return [total, ...wayTerms(m, g, from, way, actor?.id, true)];
+    }
+    const details = terms(from, way, actor?.id);
+    return details.length ? details : ["Move unavailable"];
+  };
+  const entry = actor && actor.at !== id && publicPlace(actor.at)
+    ? ways(sight.model, g, actor.at, [], actor.id).find(way => way.to === id) : undefined;
+  const inbound = entry && actor ? moveLine(id, entry, actor.at) : [];
+  const here = [...document.querySelectorAll(`#mapin [data-painted-at="${CSS.escape(id)}"]`)];
+  const occupants = here.filter(el => el.matches(".tok[data-ring]")).flatMap(el => {
+    const who = el.getAttribute("data-ring");
+    return who ? [invName(who)] : [];
+  });
+  const drops = here.filter(el => el.matches(".mini.up")).flatMap(el => {
+    const key = el.getAttribute("data-tip");
+    return key?.startsWith("item:") ? [itemName(key.slice(5))] : [];
+  });
+  const conditions = statesAt(m, g, id).map(name => {
+    const text = stateRule(m, name)?.text;
+    return expanded && text ? `${name}. ${text}` : name;
+  });
+  const marks = marksHere(g, id).trim();
+  if (expanded && marks) conditions.push(marks.replace(/^·\s*/, ""));
+  const actions = g.locations[id]?.revealed === true ? placeActions(sight.model, id, spentPublicMoments(cfg, S)) : [];
+  const ordinary           = [];
+  const limited = new Map                  ();
+  const current = actor?.at === id;
+  for (const way of ways(sight.model, g, id, [], current ? actor.id : undefined)) {
+    if (!publicPlace(way.to)) continue;
+    const visibleTerms = terms(id, way, current ? actor.id : undefined);
+    const cost = current ? costOf(way.to) : undefined;
+    if (way.open && visibleTerms.length === 0 && (!current || (hasMove(way.to) && cost === 1))) {
+      ordinary.push(locName(way.to));
+      continue;
+    }
+    const reason = (current ? moveLine(way.to, way, id) : visibleTerms).join(", ") || "Closed";
+    const places = limited.get(reason) ?? [];
+    places.push(locName(way.to));
+    limited.set(reason, places);
+  }
+  const lines = (label        , items                   ) => items.length
+    ? `<section><b>${esc(label)}</b><ul>${items.map(line => `<li>${esc(line)}</li>`).join("")}</ul></section>` : "";
+  return { title: esc(base.title), sub: esc(base.sub ?? ""), html: true,
+    text: lines("Move here", inbound.length ? [inbound.join(" · ")] : [])
+      + lines("Investigators here", expanded && occupants.length ? [occupants.join(" · ")] : [])
+      + lines("Face-up items", drops.length ? [drops.join(" · ")] : [])
+      + lines("Conditions", conditions) + lines("Actions here", actions)
+      + lines("Ordinary exits", ordinary.length && (expanded || ordinary.length === 1) ? [ordinary.join(" · ")] : [])
+      + lines("Exits with extra costs or restrictions", [...limited].map(([reason, places]) => `${places.join(", ")} · ${reason}`)),
+  };
+}
+
+function publicPaintedRoom(id        )                 {
+  return document.querySelector(`#board .room.painted-room[data-room="${CSS.escape(id)}"]`);
+}
+
+function inspectPaintedRooms(trigger             )       {
+  const game = S.game;
+  if (!publicPaintedControls() || !game) return;
+  const rooms = [...document.querySelectorAll            ("#board .room.painted-room[data-room]")].flatMap(el => {
+    const id = el.dataset.room ?? "";
+    const detail = paintedRoomDetails(id, true);
+    return detail ? [{ id, detail }] : [];
+  }).sort((a, b) => locName(a.id).localeCompare(locName(b.id)));
+  if (!rooms.length) return;
+  const dialog = document.createElement("dialog");
+  dialog.className = "painted-inspector";
+  dialog.setAttribute("aria-labelledby", "painted-inspect-title");
+  dialog.innerHTML = `<form method="dialog"><button class="tbtn">Close</button></form>
+    <h2 id="painted-inspect-title">Inspect rooms</h2><label for="painted-room-choice">Room</label>
+    <select id="painted-room-choice">${rooms.map(({ id }) => `<option value="${esc(id)}">${esc(locName(id))}</option>`).join("")}</select>
+    <div class="painted-room-details" aria-live="polite"></div>`;
+  const select = dialog.querySelector("select") , details = dialog.querySelector(".painted-room-details") ;
+  const actor = game.investigators.find(i => i.id === (decision(game)?.who ?? game.turn));
+  if (actor && rooms.some(room => room.id === actor.at)) select.value = actor.at;
+  const update = () => { const room = rooms.find(row => row.id === select.value); if (room) details.innerHTML = tipInner(room.detail); };
+  select.addEventListener("change", update);
+  dialog.addEventListener("close", () => { dialog.remove(); trigger.focus({ preventScroll: true }); });
+  document.body.append(dialog);
+  update();
+  dialog.showModal();
+  select.focus();
 }
 
 let pressTimer = 0;
@@ -41458,10 +42018,19 @@ function showTip(target         , pinned = false)       {
   const key = target.getAttribute("data-tip");
   const tip = document.getElementById("tip");
   if (!key || !tip) return;
-  const t = tipFor(key);
+  const room = key.startsWith("room:") && target.closest("#board")?.querySelector(".painted-room") ? key.slice(5) : "";
+  const paintedRoom = room ? paintedRoomDetails(room, false) : null;
+  const at = target.getAttribute("data-painted-at");
+  const boardPiece = target.closest("#mapin") !== null && /^(room|inv|enemy|npc|item|state):/.test(key);
+  const native = paintedRoom ?? tipFor(key);
+  const textOnly = boardPiece && /^(room|inv|state):/.test(key);
+  const atName = textOnly && at !== null && publicPaintedControls() && publicPaintedRoom(at) ? locName(at) : null;
+  const t = native && textOnly ? { ...native, img: undefined,
+    ...(atName ? { sub: [native.sub, atName].filter(Boolean).join(" · ") } : {}) } : native;
   if (!t) { tip.classList.remove("on"); return; }
-  // With a picture the tooltip is a card: the art full width on top (Till, 2026-11-26: the thumbnail hid it).
-  tip.className = t.img ? `tip art ${t.pic ?? ""}` : "tip";
+  tip.className = paintedRoom ? "tip painted-room-details"
+    : boardPiece ? (t.img ? "tip board-card-tip" : "tip board-text-tip")
+    : t.img ? `tip art ${t.pic ?? ""}` : "tip";
   tip.innerHTML = `${t.img ? `<div class="pic"><img src="${t.img}" alt="">${badge(t.cls, "corner")}</div>` : ""}${tipInner(t)}`;
   const app = document.getElementById("app")               , { k, w: W, h: H } = stage();
   const r = target.getBoundingClientRect(), a = app.getBoundingClientRect();
@@ -41478,6 +42047,15 @@ function hideTip()       {
   const tip = document.getElementById("tip");
   if (tip && !tip.dataset.pinned) tip.classList.remove("on");
 }
+
+document.addEventListener("focusin", (ev) => {
+  const room = (ev.target           ).closest("#board .room.painted-room");
+  const trigger = room?.closest("[data-tip]");
+  if (trigger) showTip(trigger);
+});
+document.addEventListener("focusout", (ev) => {
+  if ((ev.target           ).closest("#board .room.painted-room")) hideTip();
+});
 
 document.addEventListener("mouseover", (ev) => {
   const t = (ev.target           ).closest("[data-tip]");
@@ -41581,7 +42159,11 @@ document.addEventListener("keydown", (ev) => {
 });
 document.addEventListener("click", (ev) => {
   if (held || dragged) { held = false; dragged = false; ev.preventDefault(); return; }
-  if ((ev.target           ).closest('[data-snd="toggle"]')) { AHLCGSound.toggle(); return; }
+  if ((ev.target           ).closest('[data-snd="toggle"]')) {
+    AHLCGSound.toggle();
+    if (gameSoundChapter !== null) sound();
+    return;
+  }
   const tip = document.getElementById("tip");
   if (tip?.dataset.pinned) { tip.dataset.pinned = ""; tip.classList.remove("on"); lightWays(null); }
   // A word of the Game's own text that explains itself (glossary.ts): a tap opens its tooltip, pinned.
@@ -41671,7 +42253,14 @@ document.addEventListener("click", (ev) => {
   }
   if (act.startsWith("sheet:")) { ui.sheet = act.slice(6) === ui.sheet ? null : act.slice(6); draw(); return; }
   if (act === "mini") { centreOn(el                            , ev              ); return; }
-  if (act.startsWith("zoom:")) { const z = act.slice(5); zoomAt(z === "in" ? ui.zoom * 1.4 : z === "out" ? ui.zoom / 1.4 : 1); return; }
+  if (act === "painted-inspect" && el instanceof HTMLElement) { inspectPaintedRooms(el); return; }
+  if (act === "painted-district") { centrePaintedDistrict(); return; }
+  if (act.startsWith("zoom:")) {
+    const z = act.slice(5);
+    zoomAt(z === "in" ? ui.zoom * 1.4 : z === "out" ? ui.zoom / 1.4 : 1);
+    if (z === "fit") document.querySelector             ('[data-act="painted-district"]')?.focus({ preventScroll: true });
+    return;
+  }
   if (act === "private-foe-note" || act === "private-foe-close") {
     privateLook = act === "private-foe-note";
     ui.reader = null;
@@ -41764,10 +42353,14 @@ document.addEventListener("click", (ev) => {
 for (const sc of IR.scenarios) for (const l of ((sc.game                                                              )?.locations ?? [])) nodeNames.set(l.id, l.name);
 document.addEventListener("input", (ev) => {
   const t = ev.target                    ;
-  if (t.dataset.snd === "vol") AHLCGSound.volume(Number(t.value));
+  if (t.dataset.snd === "vol") {
+    AHLCGSound.volume(Number(t.value));
+    if (Number(t.value) === 0) gameSoundscape.clearEffect();
+  }
 });
 AHLCGSound.init(IR.sounds, (m) => { ui.toast = m; draw(); }, asset,
-  IR.scenarios.some((sc) => (sc.game                                       )?.bellTolls === true));
+  IR.scenarios.some((sc) => sc.game?.bellTolls === true));
+if (IR.scenarios.some((sc) => sc.game?.audio !== undefined)) AHLCGSound.enableGameLayers();
 boot();
 draw();
 // Playwright opts in before the page assembles. A downloaded table with private sight or a secret vote never exports the raw model.
