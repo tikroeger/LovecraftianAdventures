@@ -1,6 +1,6 @@
 # Lovecraftian Adventures
 
-Each campaign page is a self-contained HTML file you can open offline. All six Game pages include recorded audio.
+Each campaign page is a self-contained HTML file you can open offline. All seven Game pages include recorded audio.
 
 - **Guide** (`guide.html`): runs beside a physical table and guides play with printed cards.
 - **Game** (`game.html`): the whole game in the browser, on an iPad or a Mac.
@@ -10,6 +10,7 @@ Each campaign page is a self-contained HTML file you can open offline. All six G
 | The Survey That Came Back Empty | [guide](halvorsen-survey/guide.html) | [game](halvorsen-survey/game.html) |
 | The Masque of Saint Mark | [guide](masque-of-saint-mark-v2/guide.html) | [game](masque-of-saint-mark-v2/game.html) |
 | The Restricted Stacks | [guide](restricted-stacks-v3/guide.html) | [game](restricted-stacks-v3/game.html) |
+| The White City | | [game](white-city/game.html) |
 | Snowbound Bellford | | [game](snowbound-bellford/game.html) |
 | The Lamplighter's Hymn | [guide](lamplighters-hymn/guide.html) | |
 | The Tutorial | | [game](game-tutorial/game.html) |
