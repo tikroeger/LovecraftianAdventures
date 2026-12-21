@@ -16,4 +16,4 @@ Each campaign page is a self-contained HTML file you can open offline. All seven
 | The Tutorial | | [game](game-tutorial/game.html) |
 | Game Sandbox (placeholder text, every mechanic) | | [game](game-sandbox/game.html) |
 
-Game downloads are about 13–36 MB. The Game pages open in the Illustrated look (The White City from its next version); Settings → Look keeps the original Dark table. Download a page and open it in a browser, or serve the repository with GitHub Pages and open `index.html`. Saves are supported within the same Game revision.
+Game downloads are about 13–36 MB. The Game pages open in the Illustrated look; Settings → Look keeps the original Dark table. Download a page and open it in a browser, or serve the repository with GitHub Pages and open `index.html`. Saves are supported within the same Game revision.
